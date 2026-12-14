@@ -1560,6 +1560,973 @@
           "Authorization": "Bearer sk-middle"
         }
       }
+    },
+    {
+      "name": "v1.2 nano_banana_3 1K text to image",
+      "hook": "buildSubmitRequest",
+      "args": [
+        {
+          "requestBody": {
+            "promptText": "A lighthouse at dusk",
+            "model": "nano_banana_3"
+          },
+          "requestHeaders": {
+            "Content-Type": "application/json"
+          },
+          "action": "text_to_image",
+          "model": "nano_banana_3",
+          "upstreamModel": "nano_banana_3",
+          "baseUrl": "https://api.dev.runwayml.com",
+          "apiKey": "test-key",
+          "authHeader": "test-key",
+          "upstream": {
+            "kind": "vendor"
+          },
+          "config": {},
+          "files": [],
+          "publicTaskId": "task_public"
+        }
+      ],
+      "expected": {
+        "url": "https://api.dev.runwayml.com/v1/text_to_image",
+        "method": "POST",
+        "headers": {
+          "Content-Type": "application/json",
+          "Accept": "application/json",
+          "Authorization": "Bearer test-key",
+          "X-Runway-Version": "2024-11-06"
+        },
+        "body": {
+          "promptText": "A lighthouse at dusk",
+          "ratio": "1024:1024",
+          "model": "nano_banana_3"
+        },
+        "action": "text_to_image"
+      }
+    },
+    {
+      "name": "v1.2 nano_banana_3 1K reserves 4 credits",
+      "hook": "extractUsage",
+      "args": [
+        {
+          "requestBody": {
+            "promptText": "A lighthouse at dusk",
+            "model": "nano_banana_3"
+          },
+          "requestHeaders": {
+            "Content-Type": "application/json"
+          },
+          "action": "text_to_image",
+          "model": "nano_banana_3",
+          "upstreamModel": "nano_banana_3",
+          "baseUrl": "https://api.dev.runwayml.com",
+          "apiKey": "test-key",
+          "authHeader": "test-key",
+          "upstream": {
+            "kind": "vendor"
+          },
+          "config": {},
+          "files": [],
+          "publicTaskId": "task_public"
+        }
+      ],
+      "expected": {
+        "credits": 4
+      }
+    },
+    {
+      "name": "v1.2 nano_banana_3 2K x2 with references",
+      "hook": "buildSubmitRequest",
+      "args": [
+        {
+          "requestBody": {
+            "promptText": "@cat on a mat",
+            "ratio": "2496:1664",
+            "outputCount": 2,
+            "thinkingLevel": "high",
+            "referenceImages": [
+              {
+                "uri": "https://example.com/frame.jpg",
+                "tag": "cat"
+              }
+            ],
+            "model": "nano_banana_3"
+          },
+          "requestHeaders": {
+            "Content-Type": "application/json"
+          },
+          "action": "text_to_image",
+          "model": "nano_banana_3",
+          "upstreamModel": "nano_banana_3",
+          "baseUrl": "https://api.dev.runwayml.com",
+          "apiKey": "test-key",
+          "authHeader": "test-key",
+          "upstream": {
+            "kind": "vendor"
+          },
+          "config": {},
+          "files": [],
+          "publicTaskId": "task_public"
+        }
+      ],
+      "expected": {
+        "url": "https://api.dev.runwayml.com/v1/text_to_image",
+        "method": "POST",
+        "headers": {
+          "Content-Type": "application/json",
+          "Accept": "application/json",
+          "Authorization": "Bearer test-key",
+          "X-Runway-Version": "2024-11-06"
+        },
+        "body": {
+          "promptText": "@cat on a mat",
+          "ratio": "2496:1664",
+          "referenceImages": [
+            {
+              "uri": "https://example.com/frame.jpg",
+              "tag": "cat"
+            }
+          ],
+          "outputCount": 2,
+          "thinkingLevel": "high",
+          "model": "nano_banana_3"
+        },
+        "action": "text_to_image"
+      }
+    },
+    {
+      "name": "v1.2 nano_banana_3 2K x2 reserves 12 credits",
+      "hook": "extractUsage",
+      "args": [
+        {
+          "requestBody": {
+            "promptText": "x",
+            "ratio": "2496:1664",
+            "outputCount": 2,
+            "model": "nano_banana_3"
+          },
+          "requestHeaders": {
+            "Content-Type": "application/json"
+          },
+          "action": "text_to_image",
+          "model": "nano_banana_3",
+          "upstreamModel": "nano_banana_3",
+          "baseUrl": "https://api.dev.runwayml.com",
+          "apiKey": "test-key",
+          "authHeader": "test-key",
+          "upstream": {
+            "kind": "vendor"
+          },
+          "config": {},
+          "files": [],
+          "publicTaskId": "task_public"
+        }
+      ],
+      "expected": {
+        "credits": 12
+      }
+    },
+    {
+      "name": "v1.2 nano_banana_3 4K reserves 12 credits",
+      "hook": "extractUsage",
+      "args": [
+        {
+          "requestBody": {
+            "promptText": "x",
+            "ratio": "4096:4096",
+            "model": "nano_banana_3"
+          },
+          "requestHeaders": {
+            "Content-Type": "application/json"
+          },
+          "action": "text_to_image",
+          "model": "nano_banana_3",
+          "upstreamModel": "nano_banana_3",
+          "baseUrl": "https://api.dev.runwayml.com",
+          "apiKey": "test-key",
+          "authHeader": "test-key",
+          "upstream": {
+            "kind": "vendor"
+          },
+          "config": {},
+          "files": [],
+          "publicTaskId": "task_public"
+        }
+      ],
+      "expected": {
+        "credits": 12
+      }
+    },
+    {
+      "name": "v1.2 nano_banana_3 8K x4 reserves 140 credits",
+      "hook": "extractUsage",
+      "args": [
+        {
+          "requestBody": {
+            "promptText": "x",
+            "ratio": "22528:2816",
+            "outputCount": 4,
+            "model": "nano_banana_3"
+          },
+          "requestHeaders": {
+            "Content-Type": "application/json"
+          },
+          "action": "text_to_image",
+          "model": "nano_banana_3",
+          "upstreamModel": "nano_banana_3",
+          "baseUrl": "https://api.dev.runwayml.com",
+          "apiKey": "test-key",
+          "authHeader": "test-key",
+          "upstream": {
+            "kind": "vendor"
+          },
+          "config": {},
+          "files": [],
+          "publicTaskId": "task_public"
+        }
+      ],
+      "expected": {
+        "credits": 140
+      }
+    },
+    {
+      "name": "v1.2 happywan 480p text to video",
+      "hook": "buildSubmitRequest",
+      "args": [
+        {
+          "requestBody": {
+            "promptText": "A paper boat",
+            "ratio": "854:480",
+            "duration": 5,
+            "model": "happywan"
+          },
+          "requestHeaders": {
+            "Content-Type": "application/json"
+          },
+          "action": "text_to_video",
+          "model": "happywan",
+          "upstreamModel": "happywan",
+          "baseUrl": "https://api.dev.runwayml.com",
+          "apiKey": "test-key",
+          "authHeader": "test-key",
+          "upstream": {
+            "kind": "vendor"
+          },
+          "config": {},
+          "files": [],
+          "publicTaskId": "task_public"
+        }
+      ],
+      "expected": {
+        "url": "https://api.dev.runwayml.com/v1/text_to_video",
+        "method": "POST",
+        "headers": {
+          "Content-Type": "application/json",
+          "Accept": "application/json",
+          "Authorization": "Bearer test-key",
+          "X-Runway-Version": "2024-11-06"
+        },
+        "body": {
+          "promptText": "A paper boat",
+          "ratio": "854:480",
+          "duration": 5,
+          "model": "happywan"
+        },
+        "action": "text_to_video"
+      }
+    },
+    {
+      "name": "v1.2 happywan 480p 5s reserves 25 credits",
+      "hook": "extractUsage",
+      "args": [
+        {
+          "requestBody": {
+            "promptText": "A paper boat",
+            "ratio": "854:480",
+            "duration": 5,
+            "model": "happywan"
+          },
+          "requestHeaders": {
+            "Content-Type": "application/json"
+          },
+          "action": "text_to_video",
+          "model": "happywan",
+          "upstreamModel": "happywan",
+          "baseUrl": "https://api.dev.runwayml.com",
+          "apiKey": "test-key",
+          "authHeader": "test-key",
+          "upstream": {
+            "kind": "vendor"
+          },
+          "config": {},
+          "files": [],
+          "publicTaskId": "task_public"
+        }
+      ],
+      "expected": {
+        "credits": 25
+      }
+    },
+    {
+      "name": "v1.2 happywan default 720p 5s reserves 50 credits",
+      "hook": "extractUsage",
+      "args": [
+        {
+          "requestBody": {
+            "promptText": "x",
+            "model": "happywan"
+          },
+          "requestHeaders": {
+            "Content-Type": "application/json"
+          },
+          "action": "text_to_video",
+          "model": "happywan",
+          "upstreamModel": "happywan",
+          "baseUrl": "https://api.dev.runwayml.com",
+          "apiKey": "test-key",
+          "authHeader": "test-key",
+          "upstream": {
+            "kind": "vendor"
+          },
+          "config": {},
+          "files": [],
+          "publicTaskId": "task_public"
+        }
+      ],
+      "expected": {
+        "credits": 50
+      }
+    },
+    {
+      "name": "v1.2 happywan_prime 1080p 5s reserves 140 credits",
+      "hook": "extractUsage",
+      "args": [
+        {
+          "requestBody": {
+            "promptText": "x",
+            "ratio": "auto_1080p",
+            "model": "happywan_prime"
+          },
+          "requestHeaders": {
+            "Content-Type": "application/json"
+          },
+          "action": "text_to_video",
+          "model": "happywan_prime",
+          "upstreamModel": "happywan_prime",
+          "baseUrl": "https://api.dev.runwayml.com",
+          "apiKey": "test-key",
+          "authHeader": "test-key",
+          "upstream": {
+            "kind": "vendor"
+          },
+          "config": {},
+          "files": [],
+          "publicTaskId": "task_public"
+        }
+      ],
+      "expected": {
+        "credits": 140
+      }
+    },
+    {
+      "name": "v1.2 happywan keyframes image to video",
+      "hook": "buildSubmitRequest",
+      "args": [
+        {
+          "requestBody": {
+            "promptText": "x",
+            "promptImage": [
+              {
+                "uri": "https://example.com/frame.jpg",
+                "position": "first"
+              },
+              {
+                "uri": "https://example.com/frame.jpg",
+                "position": "last"
+              }
+            ],
+            "ratio": "1080:1920",
+            "duration": 8,
+            "audio": true,
+            "model": "happywan"
+          },
+          "requestHeaders": {
+            "Content-Type": "application/json"
+          },
+          "action": "image_to_video",
+          "model": "happywan",
+          "upstreamModel": "happywan",
+          "baseUrl": "https://api.dev.runwayml.com",
+          "apiKey": "test-key",
+          "authHeader": "test-key",
+          "upstream": {
+            "kind": "vendor"
+          },
+          "config": {},
+          "files": [],
+          "publicTaskId": "task_public"
+        }
+      ],
+      "expected": {
+        "url": "https://api.dev.runwayml.com/v1/image_to_video",
+        "method": "POST",
+        "headers": {
+          "Content-Type": "application/json",
+          "Accept": "application/json",
+          "Authorization": "Bearer test-key",
+          "X-Runway-Version": "2024-11-06"
+        },
+        "body": {
+          "promptText": "x",
+          "promptImage": [
+            {
+              "uri": "https://example.com/frame.jpg",
+              "position": "first"
+            },
+            {
+              "uri": "https://example.com/frame.jpg",
+              "position": "last"
+            }
+          ],
+          "audio": true,
+          "ratio": "1080:1920",
+          "duration": 8,
+          "model": "happywan"
+        },
+        "action": "image_to_video"
+      }
+    },
+    {
+      "name": "v1.2 happywan reference video reserves 45 s of input",
+      "hook": "extractUsage",
+      "args": [
+        {
+          "requestBody": {
+            "promptText": "x",
+            "ratio": "854:480",
+            "referenceVideos": [
+              {
+                "type": "video",
+                "uri": "https://example.com/clip.mp4"
+              }
+            ],
+            "model": "happywan"
+          },
+          "requestHeaders": {
+            "Content-Type": "application/json"
+          },
+          "action": "text_to_video",
+          "model": "happywan",
+          "upstreamModel": "happywan",
+          "baseUrl": "https://api.dev.runwayml.com",
+          "apiKey": "test-key",
+          "authHeader": "test-key",
+          "upstream": {
+            "kind": "vendor"
+          },
+          "config": {},
+          "files": [],
+          "publicTaskId": "task_public"
+        }
+      ],
+      "expected": {
+        "credits": 250
+      }
+    },
+    {
+      "name": "v1.2 happywan_prime 480p with reference video reserves 217.6 credits",
+      "hook": "extractUsage",
+      "args": [
+        {
+          "requestBody": {
+            "promptText": "x",
+            "ratio": "854:480",
+            "referenceVideos": [
+              "https://example.com/clip.mp4"
+            ],
+            "model": "happywan_prime"
+          },
+          "requestHeaders": {
+            "Content-Type": "application/json"
+          },
+          "action": "text_to_video",
+          "model": "happywan_prime",
+          "upstreamModel": "happywan_prime",
+          "baseUrl": "https://api.dev.runwayml.com",
+          "apiKey": "test-key",
+          "authHeader": "test-key",
+          "upstream": {
+            "kind": "vendor"
+          },
+          "config": {},
+          "files": [],
+          "publicTaskId": "task_public"
+        }
+      ],
+      "expected": {
+        "credits": 217.6
+      }
+    },
+    {
+      "name": "v1.2 happywan video edit",
+      "hook": "buildSubmitRequest",
+      "args": [
+        {
+          "requestBody": {
+            "promptText": "make it snow",
+            "promptVideo": "https://example.com/clip.mp4",
+            "mode": "edit",
+            "ratio": "auto_720p",
+            "model": "happywan"
+          },
+          "requestHeaders": {
+            "Content-Type": "application/json"
+          },
+          "action": "video_to_video",
+          "model": "happywan",
+          "upstreamModel": "happywan",
+          "baseUrl": "https://api.dev.runwayml.com",
+          "apiKey": "test-key",
+          "authHeader": "test-key",
+          "upstream": {
+            "kind": "vendor"
+          },
+          "config": {},
+          "files": [],
+          "publicTaskId": "task_public"
+        }
+      ],
+      "expected": {
+        "url": "https://api.dev.runwayml.com/v1/video_to_video",
+        "method": "POST",
+        "headers": {
+          "Content-Type": "application/json",
+          "Accept": "application/json",
+          "Authorization": "Bearer test-key",
+          "X-Runway-Version": "2024-11-06"
+        },
+        "body": {
+          "promptText": "make it snow",
+          "promptVideo": "https://example.com/clip.mp4",
+          "mode": "edit",
+          "ratio": "auto_720p",
+          "model": "happywan"
+        },
+        "action": "video_to_video"
+      }
+    },
+    {
+      "name": "v1.2 happywan 720p edit reserves 45 s in and out",
+      "hook": "extractUsage",
+      "args": [
+        {
+          "requestBody": {
+            "promptText": "make it snow",
+            "promptVideo": "https://example.com/clip.mp4",
+            "mode": "edit",
+            "ratio": "auto_720p",
+            "model": "happywan"
+          },
+          "requestHeaders": {
+            "Content-Type": "application/json"
+          },
+          "action": "video_to_video",
+          "model": "happywan",
+          "upstreamModel": "happywan",
+          "baseUrl": "https://api.dev.runwayml.com",
+          "apiKey": "test-key",
+          "authHeader": "test-key",
+          "upstream": {
+            "kind": "vendor"
+          },
+          "config": {},
+          "files": [],
+          "publicTaskId": "task_public"
+        }
+      ],
+      "expected": {
+        "credits": 900
+      }
+    },
+    {
+      "name": "v1.2 happywan_prime 1080p edit reserves 2016 credits",
+      "hook": "extractUsage",
+      "args": [
+        {
+          "requestBody": {
+            "promptText": "x",
+            "promptVideo": "https://example.com/clip.mp4",
+            "mode": "edit",
+            "ratio": "auto_1080p",
+            "model": "happywan_prime"
+          },
+          "requestHeaders": {
+            "Content-Type": "application/json"
+          },
+          "action": "video_to_video",
+          "model": "happywan_prime",
+          "upstreamModel": "happywan_prime",
+          "baseUrl": "https://api.dev.runwayml.com",
+          "apiKey": "test-key",
+          "authHeader": "test-key",
+          "upstream": {
+            "kind": "vendor"
+          },
+          "config": {},
+          "files": [],
+          "publicTaskId": "task_public"
+        }
+      ],
+      "expected": {
+        "credits": 2016
+      }
+    },
+    {
+      "name": "v1.2 happywan extend reserves duration plus 45 s input",
+      "hook": "extractUsage",
+      "args": [
+        {
+          "requestBody": {
+            "promptText": "x",
+            "promptVideo": "https://example.com/clip.mp4",
+            "mode": "extend",
+            "ratio": "auto_480p",
+            "duration": 8,
+            "model": "happywan"
+          },
+          "requestHeaders": {
+            "Content-Type": "application/json"
+          },
+          "action": "video_to_video",
+          "model": "happywan",
+          "upstreamModel": "happywan",
+          "baseUrl": "https://api.dev.runwayml.com",
+          "apiKey": "test-key",
+          "authHeader": "test-key",
+          "upstream": {
+            "kind": "vendor"
+          },
+          "config": {},
+          "files": [],
+          "publicTaskId": "task_public"
+        }
+      ],
+      "expected": {
+        "credits": 265
+      }
+    },
+    {
+      "name": "v1.2 happywan edit with duration is rejected",
+      "hook": "buildSubmitRequest",
+      "args": [
+        {
+          "requestBody": {
+            "promptText": "x",
+            "promptVideo": "https://example.com/clip.mp4",
+            "mode": "edit",
+            "duration": 5,
+            "model": "happywan"
+          },
+          "requestHeaders": {
+            "Content-Type": "application/json"
+          },
+          "action": "video_to_video",
+          "model": "happywan",
+          "upstreamModel": "happywan",
+          "baseUrl": "https://api.dev.runwayml.com",
+          "apiKey": "test-key",
+          "authHeader": "test-key",
+          "upstream": {
+            "kind": "vendor"
+          },
+          "config": {},
+          "files": [],
+          "publicTaskId": "task_public"
+        }
+      ],
+      "expectedError": "duration is not supported with mode edit"
+    },
+    {
+      "name": "v1.2 happywan duration above 45 is rejected",
+      "hook": "extractUsage",
+      "args": [
+        {
+          "requestBody": {
+            "promptText": "x",
+            "duration": 46,
+            "model": "happywan"
+          },
+          "requestHeaders": {
+            "Content-Type": "application/json"
+          },
+          "action": "text_to_video",
+          "model": "happywan",
+          "upstreamModel": "happywan",
+          "baseUrl": "https://api.dev.runwayml.com",
+          "apiKey": "test-key",
+          "authHeader": "test-key",
+          "upstream": {
+            "kind": "vendor"
+          },
+          "config": {},
+          "files": [],
+          "publicTaskId": "task_public"
+        }
+      ],
+      "expectedError": "from 2 to 45"
+    },
+    {
+      "name": "v1.2 happywan seed is rejected",
+      "hook": "buildSubmitRequest",
+      "args": [
+        {
+          "requestBody": {
+            "promptText": "x",
+            "seed": 1,
+            "model": "happywan"
+          },
+          "requestHeaders": {
+            "Content-Type": "application/json"
+          },
+          "action": "text_to_video",
+          "model": "happywan",
+          "upstreamModel": "happywan",
+          "baseUrl": "https://api.dev.runwayml.com",
+          "apiKey": "test-key",
+          "authHeader": "test-key",
+          "upstream": {
+            "kind": "vendor"
+          },
+          "config": {},
+          "files": [],
+          "publicTaskId": "task_public"
+        }
+      ],
+      "expectedError": "seed is not supported"
+    },
+    {
+      "name": "v1.2 nano_banana_3 outputCount 5 is rejected",
+      "hook": "extractUsage",
+      "args": [
+        {
+          "requestBody": {
+            "promptText": "x",
+            "outputCount": 5,
+            "model": "nano_banana_3"
+          },
+          "requestHeaders": {
+            "Content-Type": "application/json"
+          },
+          "action": "text_to_image",
+          "model": "nano_banana_3",
+          "upstreamModel": "nano_banana_3",
+          "baseUrl": "https://api.dev.runwayml.com",
+          "apiKey": "test-key",
+          "authHeader": "test-key",
+          "upstream": {
+            "kind": "vendor"
+          },
+          "config": {},
+          "files": [],
+          "publicTaskId": "task_public"
+        }
+      ],
+      "expectedError": "from 1 to 4"
+    },
+    {
+      "name": "v1.2 nano_banana_3 gen4 ratio is rejected",
+      "hook": "buildSubmitRequest",
+      "args": [
+        {
+          "requestBody": {
+            "promptText": "x",
+            "ratio": "1920:1080",
+            "model": "nano_banana_3"
+          },
+          "requestHeaders": {
+            "Content-Type": "application/json"
+          },
+          "action": "text_to_image",
+          "model": "nano_banana_3",
+          "upstreamModel": "nano_banana_3",
+          "baseUrl": "https://api.dev.runwayml.com",
+          "apiKey": "test-key",
+          "authHeader": "test-key",
+          "upstream": {
+            "kind": "vendor"
+          },
+          "config": {},
+          "files": [],
+          "publicTaskId": "task_public"
+        }
+      ],
+      "expectedError": "ratio must be one of"
+    },
+    {
+      "name": "v1.2 nano_banana_3 on text to video is rejected",
+      "hook": "buildSubmitRequest",
+      "args": [
+        {
+          "requestBody": {
+            "promptText": "x",
+            "model": "nano_banana_3"
+          },
+          "requestHeaders": {
+            "Content-Type": "application/json"
+          },
+          "action": "text_to_video",
+          "model": "nano_banana_3",
+          "upstreamModel": "nano_banana_3",
+          "baseUrl": "https://api.dev.runwayml.com",
+          "apiKey": "test-key",
+          "authHeader": "test-key",
+          "upstream": {
+            "kind": "vendor"
+          },
+          "config": {},
+          "files": [],
+          "publicTaskId": "task_public"
+        }
+      ],
+      "expectedError": "nano_banana_3 does not serve /v1/text_to_video"
+    },
+    {
+      "name": "v1.2 New API: happywan video to video goes to the gateway route",
+      "hook": "buildSubmitRequest",
+      "args": [
+        {
+          "requestBody": {
+            "promptText": "x",
+            "promptVideo": "https://example.com/clip.mp4",
+            "model": "happywan"
+          },
+          "requestHeaders": {
+            "Content-Type": "application/json"
+          },
+          "action": "video_to_video",
+          "model": "happywan",
+          "upstreamModel": "happywan",
+          "baseUrl": "https://middle.example.com",
+          "apiKey": "sk-middle",
+          "authHeader": "Bearer sk-middle",
+          "upstream": {
+            "kind": "new_api"
+          },
+          "config": {},
+          "files": [],
+          "publicTaskId": "task_public"
+        }
+      ],
+      "expected": {
+        "url": "https://middle.example.com/byaiden_runway/v1/video_to_video",
+        "method": "POST",
+        "headers": {
+          "Content-Type": "application/json",
+          "Accept": "application/json",
+          "Authorization": "Bearer sk-middle"
+        },
+        "body": {
+          "promptText": "x",
+          "promptVideo": "https://example.com/clip.mp4",
+          "ratio": "auto_720p",
+          "duration": 5,
+          "model": "happywan"
+        },
+        "action": "video_to_video"
+      }
+    },
+    {
+      "name": "v1.2 New API: nano_banana_3 goes to the gateway route",
+      "hook": "buildSubmitRequest",
+      "args": [
+        {
+          "requestBody": {
+            "promptText": "x",
+            "ratio": "4096:4096",
+            "model": "nano_banana_3"
+          },
+          "requestHeaders": {
+            "Content-Type": "application/json"
+          },
+          "action": "text_to_image",
+          "model": "nano_banana_3",
+          "upstreamModel": "nano_banana_3",
+          "baseUrl": "https://middle.example.com",
+          "apiKey": "sk-middle",
+          "authHeader": "Bearer sk-middle",
+          "upstream": {
+            "kind": "new_api"
+          },
+          "config": {},
+          "files": [],
+          "publicTaskId": "task_public"
+        }
+      ],
+      "expected": {
+        "url": "https://middle.example.com/byaiden_runway/v1/text_to_image",
+        "method": "POST",
+        "headers": {
+          "Content-Type": "application/json",
+          "Accept": "application/json",
+          "Authorization": "Bearer sk-middle"
+        },
+        "body": {
+          "promptText": "x",
+          "ratio": "4096:4096",
+          "model": "nano_banana_3"
+        },
+        "action": "text_to_image"
+      }
+    },
+    {
+      "name": "v1.2 completion settles on fractional cost.credits",
+      "hook": "extractUsageOnComplete",
+      "args": [
+        {},
+        {},
+        {
+          "id": "rw-9",
+          "status": "SUCCEEDED",
+          "output": [
+            "https://cdn.runway.example/out.mp4"
+          ],
+          "cost": {
+            "credits": 217.6
+          }
+        }
+      ],
+      "expected": {
+        "credits": 217.6
+      }
+    },
+    {
+      "name": "v1.2 nano_banana_3 multi image artifacts",
+      "hook": "listArtifacts",
+      "args": [
+        {
+          "status": "SUCCESS",
+          "action": "text_to_image",
+          "data": {
+            "status": "SUCCEEDED",
+            "output": [
+              "https://cdn.runway.example/1.png",
+              "https://cdn.runway.example/2.jpg"
+            ]
+          }
+        }
+      ],
+      "expected": [
+        {
+          "key": "image-1",
+          "type": "image",
+          "mimeType": "image/png"
+        },
+        {
+          "key": "image-2",
+          "type": "image",
+          "mimeType": "image/jpeg"
+        }
+      ]
     }
   ]
 }
