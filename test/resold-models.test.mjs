@@ -16,7 +16,7 @@ const plugin = await import("../plugin.js");
 const { meta, native, protocols } = plugin;
 
 const BASE = "https://api.dev.runwayml.com";
-const ROUTES = { text_to_video: "textToVideo", image_to_video: "imageToVideo", video_to_video: "videoToVideo", text_to_image: "textToImage" };
+const ROUTES = { image_upscale: "imageUpscale", text_to_video: "textToVideo", image_to_video: "imageToVideo", video_to_video: "videoToVideo", text_to_image: "textToImage" };
 const IMG = "https://example.com/frame.jpg";
 const VID = "https://example.com/clip.mp4";
 const AUD = "https://example.com/voice.mp3";
@@ -44,12 +44,47 @@ function protocolCtx(body, model, extra) {
   return Object.assign({ method: "POST", path: "", params: {}, query: {}, requestHeaders: {}, body: { kind: "json", value: body }, operation: "generate", model: model, stream: false }, extra || {});
 }
 
+test("Prime 4K reserves SDR, HDR and video inputs and settles above the legacy cap", () => {
+  const model = "happywan_prime";
+  const base = {model, promptText: "lake", duration: 5, ratio: "3840:2160"};
+  for (const ratio of ["4410:1890", "3840:2160", "3336:2502", "2880:2880", "2502:3336", "2160:3840", "4096:2160", "auto_4k"]) {
+    assert.equal(credits("text_to_video", {...base, ratio}), 255);
+    assert.equal(credits("text_to_video", {...base, ratio, dynamicRange: "hdr"}), 295);
+  }
+  const intent = protocols.openai_video.decodeRequest(protocolCtx({prompt: "x", size: "3840x2160", seconds: 5, dynamicRange: "hdr"}, model));
+  assert.equal(plugin.buildSubmitRequest(driver(intent)).body.dynamicRange, "hdr");
+  assert.equal(credits("video_to_video", {model, promptText: "x", ratio: "auto_4k", mode: "edit", dynamicRange: "hdr", promptVideo: VID}), 4050);
+  assert.equal(plugin.extractUsageOnComplete({model}, {}, {status: "SUCCEEDED", cost: {credits: 4050}}).credits, 4050);
+  assert.throws(() => decode("text_to_video", {...base, model:"happywan"}));
+  assert.throws(() => decode("text_to_video", {...base, ratio:"auto_1080p", dynamicRange:"hdr"}));
+  assert.throws(() => decode("image_to_video", {...base, promptImage: IMG}));
+  assert.equal(credits("image_to_video", {...base, promptImage: [{uri: IMG}]}), 255);
+});
+test("layer outputs share one charge and expose gateway URLs only", () => {
+  const v = {model:"nano_banana_3_layers", referenceImages:[{uri:IMG}]};
+  assert.equal(credits("text_to_image",v),24);
+  assert.throws(()=>decode("text_to_image",{...v, referenceImages:[IMG,IMG]}));
+  assert.throws(()=>decode("text_to_image",{...v,outputCount:2}));
+  const result = native.taskStatus({artifacts:{"image-1":{url:"/first"}}}, {task_id:"task_x",status:"SUCCESS",data:{status:"SUCCEEDED",output:[IMG],layers:[{uri:IMG,zIndex:2,name:"a.png"}]}});
+  assert.equal(result.layers[0].uri,"/first"); assert.equal(result.layers[0].zIndex,2);
+  assert.ok(!JSON.stringify(result).includes(IMG));
+});
+test("upscale preserves the requested resolution and uses image artifacts", () => {
+  const v={model:"nano_banana_3_upscale",imageUri:IMG};
+  for (const [resolution,price] of [[undefined,6],["2k",6],["4k",12],["8k",35]]) {
+    assert.equal(credits("image_upscale",{...v,resolution}), price);
+    assert.equal(submit("image_upscale",{...v,resolution}).url,BASE+"/v1/image_upscale");
+  }
+  assert.throws(()=>decode("image_upscale",{...v,resolution:"1k"}));
+  assert.equal(plugin.listArtifacts({status:"SUCCESS", action:"image_upscale", data:{status:"SUCCEEDED",output:[IMG]}})[0].key,"image-1");
+});
+
 const bad = (operation, body, pattern) => assert.throws(() => decode(operation, body), pattern);
 
 test("the new models are declared on their routes and protocols", () => {
   for (const model of ["nano_banana_3", "happywan", "happywan_prime"]) assert.ok(meta.models.includes(model), model);
   const routeModels = (path) => meta.routes.find((route) => route.path === path).models;
-  assert.deepEqual(routeModels("/v1/text_to_image"), ["gen4_image", "gen4_image_turbo", "nano_banana_3"]);
+  assert.deepEqual(routeModels("/v1/text_to_image"), ["gen4_image", "gen4_image_turbo", "nano_banana_3", "nano_banana_3_layers"]);
   for (const path of ["/v1/text_to_video", "/v1/image_to_video", "/v1/video_to_video"]) {
     assert.ok(routeModels(path).includes("happywan") && routeModels(path).includes("happywan_prime"), path);
   }

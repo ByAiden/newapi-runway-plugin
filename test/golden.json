@@ -2527,6 +2527,85 @@
           "mimeType": "image/jpeg"
         }
       ]
+    },
+    {
+      "name": "happywan_prime text_to_video reservation",
+      "hook": "extractUsage",
+      "args": [
+        {
+          "action": "text_to_video",
+          "model": "happywan_prime",
+          "upstreamModel": "happywan_prime",
+          "requestBody": {
+            "promptText": "x",
+            "ratio": "3840:2160",
+            "duration": 5
+          }
+        }
+      ],
+      "expected": {
+        "credits": 255
+      }
+    },
+    {
+      "name": "happywan_prime video_to_video reservation",
+      "hook": "extractUsage",
+      "args": [
+        {
+          "action": "video_to_video",
+          "model": "happywan_prime",
+          "upstreamModel": "happywan_prime",
+          "requestBody": {
+            "promptText": "x",
+            "ratio": "auto_4k",
+            "dynamicRange": "hdr",
+            "mode": "edit",
+            "promptVideo": "https://example.com/a.mp4"
+          }
+        }
+      ],
+      "expected": {
+        "credits": 4050
+      }
+    },
+    {
+      "name": "nano_banana_3_layers text_to_image reservation",
+      "hook": "extractUsage",
+      "args": [
+        {
+          "action": "text_to_image",
+          "model": "nano_banana_3_layers",
+          "upstreamModel": "nano_banana_3_layers",
+          "requestBody": {
+            "referenceImages": [
+              {
+                "uri": "https://example.com/a.png"
+              }
+            ]
+          }
+        }
+      ],
+      "expected": {
+        "credits": 24
+      }
+    },
+    {
+      "name": "nano_banana_3_upscale image_upscale reservation",
+      "hook": "extractUsage",
+      "args": [
+        {
+          "action": "image_upscale",
+          "model": "nano_banana_3_upscale",
+          "upstreamModel": "nano_banana_3_upscale",
+          "requestBody": {
+            "imageUri": "https://example.com/a.png",
+            "resolution": "8k"
+          }
+        }
+      ],
+      "expected": {
+        "credits": 35
+      }
     }
   ]
 }

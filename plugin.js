@@ -5,7 +5,7 @@
 // GET /v1/tasks/{id}. Every request carries the X-Runway-Version header.
 const PLUGIN_KEY = "byaiden_runway";
 const RUNWAY_VERSION = "2024-11-06";
-const MODELS = ["gen4.5", "gen4_turbo", "aleph2", "act_two", "gen4_image", "gen4_image_turbo", "nano_banana_3", "happywan", "happywan_prime"];
+const MODELS = ["gen4.5", "gen4_turbo", "aleph2", "act_two", "gen4_image", "gen4_image_turbo", "nano_banana_3", "happywan", "happywan_prime", "nano_banana_3_layers", "nano_banana_3_upscale"];
 const VIDEO_MODELS = ["gen4.5", "gen4_turbo", "aleph2", "act_two", "happywan", "happywan_prime"];
 const IMAGE_MODELS = ["gen4_image", "gen4_image_turbo", "nano_banana_3"];
 // HappyWan and HappyWan Prime (Alibaba, resold by Runway) share one request
@@ -18,7 +18,8 @@ const OPERATIONS = {
   image_to_video: { path: "/v1/image_to_video", models: ["gen4.5", "gen4_turbo", "happywan", "happywan_prime"] },
   video_to_video: { path: "/v1/video_to_video", models: ["aleph2", "happywan", "happywan_prime"] },
   character_performance: { path: "/v1/character_performance", models: ["act_two"] },
-  text_to_image: { path: "/v1/text_to_image", models: ["gen4_image", "gen4_image_turbo", "nano_banana_3"] },
+  text_to_image: { path: "/v1/text_to_image", models: ["gen4_image", "gen4_image_turbo", "nano_banana_3", "nano_banana_3_layers"] },
+  image_upscale: { path: "/v1/image_upscale", models: ["nano_banana_3_upscale"] },
 };
 
 const MAX_PROMPT_LENGTH = 1000;
@@ -88,6 +89,7 @@ const HAPPYWAN_RATIOS = {
   "720p": ["1470:630", "1280:720", "1112:834", "960:960", "834:1112", "720:1280", "auto_720p"],
   "1080p": ["2206:946", "1920:1080", "1664:1248", "1440:1440", "1248:1664", "1080:1920", "auto_1080p"],
 };
+const PRIME_4K = ["4410:1890", "3840:2160", "3336:2502", "2880:2880", "2502:3336", "2160:3840", "4096:2160", "auto_4k"];
 const HAPPYWAN_SIZES = HAPPYWAN_RATIOS["480p"].concat(HAPPYWAN_RATIOS["720p"], HAPPYWAN_RATIOS["1080p"]).filter((ratio) => !/^auto_/.test(ratio));
 const HAPPYWAN_RATIO_LIST = ["992:432", "854:480", "752:560", "640:640", "560:752", "480:854", "1470:630", "1280:720", "1112:834", "960:960", "834:1112", "720:1280", "2206:946", "1920:1080", "1664:1248", "1440:1440", "1248:1664", "1080:1920", "auto_480p", "auto_720p", "auto_1080p"];
 const HAPPYWAN_AUTO_RATIOS = ["auto_480p", "auto_720p", "auto_1080p"];
@@ -98,8 +100,9 @@ const HAPPYWAN_MAX_DURATION = 45;
 const HAPPYWAN_MAX_INPUT_SECONDS = 45;
 const HAPPYWAN_MAX_REFERENCES = 50;
 const HAPPYWAN_MAX_REFERENCE_CLIPS = 10;
-// The dearest single task: a 30-second Aleph edit in 10-bit above 4 megapixels.
+// Legacy maximum: Aleph 30s. Prime HDR can bill 45s each of output and input.
 const MAX_CREDITS = 2040;
+const PRIME_MAX_CREDITS = 45 * (59 + 31);
 
 export const meta = {
   "apiVersion": 1,
@@ -110,7 +113,7 @@ export const meta = {
     "en": "Runway Gen-4.5 and Gen-4 Turbo video, Aleph 2.0 video editing, Act-Two character performance, Gen-4 Image, plus HappyWan video and Nano Banana 3 images through the Runway API",
     "zh": "Runway Gen-4.5 与 Gen-4 Turbo 视频生成、Aleph 2.0 视频编辑、Act-Two 角色表演迁移、Gen-4 Image 图片生成，以及经 Runway API 提供的 HappyWan 视频与 Nano Banana 3 图片"
   },
-  "version": "1.2.0",
+  "version": "1.3.0",
   "author": {
     "name": "ByAiden",
     "url": "https://github.com/ByAiden"
@@ -130,7 +133,9 @@ export const meta = {
     "gen4_image_turbo",
     "nano_banana_3",
     "happywan",
-    "happywan_prime"
+    "happywan_prime",
+    "nano_banana_3_layers",
+    "nano_banana_3_upscale"
   ],
   "fetchMode": "per_task",
   "usageSchema": {
@@ -280,8 +285,17 @@ export const meta = {
       "models": [
         "gen4_image",
         "gen4_image_turbo",
-        "nano_banana_3"
+        "nano_banana_3",
+        "nano_banana_3_layers"
       ]
+    },
+    {
+      "method": "POST",
+      "path": "/v1/image_upscale",
+      "type": "submit",
+      "decode": "imageUpscale",
+      "render": "taskCreated",
+      "models": ["nano_banana_3_upscale"]
     },
     {
       "method": "GET",
@@ -649,8 +663,10 @@ function happywanPromptImage(value) {
 // HappyWan and HappyWan Prime on text, image and video to video. Ratio and
 // (except for an edit) duration are always sent, so the reservation matches
 // the quality tier and length Runway renders.
-function happywanRequest(source, operation) {
+function happywanRequest(source, operation, model) {
+  const prime = model === "happywan_prime";
   const allowed = ["model", "promptText", "audio", "duration", "ratio", "referenceVideos", "referenceAudio"];
+  if (prime) allowed.push("dynamicRange");
   if (operation === "text_to_video") allowed.push("references");
   if (operation === "image_to_video") allowed.push("promptImage");
   if (operation === "video_to_video") allowed.push("promptVideo", "mode", "references");
@@ -671,8 +687,14 @@ function happywanRequest(source, operation) {
   }
   if (present(source.audio)) body.audio = booleanValue(source.audio, "audio");
   const framed = mode === "edit" || mode === "extend";
-  if (present(source.ratio)) body.ratio = enumValue(source.ratio, "ratio", framed ? HAPPYWAN_AUTO_RATIOS : HAPPYWAN_RATIO_LIST);
+  const ratios = framed ? HAPPYWAN_AUTO_RATIOS : HAPPYWAN_RATIO_LIST;
+  if (present(source.ratio)) body.ratio = enumValue(source.ratio, "ratio", prime ? ratios.concat(framed ? ["auto_4k"] : PRIME_4K) : ratios);
   else body.ratio = operation === "text_to_video" ? DEFAULT_VIDEO_RATIO : "auto_720p";
+  if (present(source.dynamicRange)) {
+    body.dynamicRange = enumValue(source.dynamicRange, "dynamicRange", ["sdr", "hdr"]);
+    if (body.dynamicRange === "hdr" && !PRIME_4K.includes(body.ratio)) throw new Error("HDR requires a 4K ratio");
+  }
+  if (keyframes && ["3840:2160", "4096:2160"].includes(body.ratio)) throw new Error("This 4K ratio requires unpositioned references instead of keyframes");
   if (mode === "edit") {
     if (present(source.duration)) throw new Error("duration is not supported with mode edit; the output is as long as promptVideo");
   } else {
@@ -700,7 +722,20 @@ function happywanRequest(source, operation) {
 // what the reserved charge covers.
 function runwayRequest(source, model, operation) {
   checkOperation(operation, model);
-  if (HAPPYWAN_MODELS.includes(model)) return happywanRequest(source, operation);
+  if (HAPPYWAN_MODELS.includes(model)) return happywanRequest(source, operation, model);
+  if (model === "nano_banana_3_layers") {
+    rejectUnknown(source, ["model", "referenceImages", "promptText"]);
+    if (!Array.isArray(source.referenceImages) || source.referenceImages.length !== 1) throw new Error("Exactly one reference image is required");
+    const ref = referenceImageEntry(source.referenceImages[0], 0);
+    if (ref.tag) throw new Error("Layer input does not accept tag");
+    const result = { referenceImages: [ref] };
+    if (present(source.promptText)) result.promptText = promptText(source.promptText, true, NANO_BANANA_PROMPT_LENGTH);
+    return result;
+  }
+  if (model === "nano_banana_3_upscale") {
+    rejectUnknown(source, ["model", "imageUri", "resolution"]);
+    return { imageUri: mediaValue(source.imageUri, "imageUri"), resolution: present(source.resolution) ? enumValue(source.resolution, "resolution", ["2k", "4k", "8k"]) : "2k" };
+  }
   if (model === "nano_banana_3") return nanoBananaRequest(source);
   if (operation === "video_to_video") return alephRequest(source);
   if (operation === "character_performance") return actTwoRequest(source);
@@ -718,6 +753,8 @@ function formatSurcharge(format, large) {
 function estimatedCredits(body, model) {
   let credits;
   if (HAPPYWAN_MODELS.includes(model)) credits = happywanCredits(body, model);
+  else if (model === "nano_banana_3_layers") credits = 24;
+  else if (model === "nano_banana_3_upscale") credits = NANO_BANANA_CREDITS[body.resolution.toUpperCase()];
   else if (model === "nano_banana_3") credits = NANO_BANANA_CREDITS[sizeClass(NANO_BANANA_RATIOS, body.ratio)] * (body.outputCount || 1);
   else if (model === "gen4_image") credits = GEN4_IMAGE_CREDITS[IMAGE_RATIOS_720P.includes(body.ratio) ? "720p" : "1080p"];
   else if (IMAGE_CREDITS[model]) credits = IMAGE_CREDITS[model];
@@ -727,7 +764,7 @@ function estimatedCredits(body, model) {
     credits = Math.max(credits, MIN_CREDITS[model] || 0);
   }
   if (!(credits > 0)) throw new Error(model + " has no Runway price");
-  return Math.min(credits, MAX_CREDITS);
+  return Math.min(credits, model === "happywan_prime" ? PRIME_MAX_CREDITS : MAX_CREDITS);
 }
 
 // The size class (key of classes) whose ratio list holds ratio.
@@ -743,7 +780,7 @@ function sizeClass(classes, ratio) {
 // clips may total 45 seconds; neither can be measured here, so both reserve
 // 45 seconds and the task settles on the credits Runway reports.
 function happywanCredits(body, model) {
-  const rates = HAPPYWAN_CREDITS[model][sizeClass(HAPPYWAN_RATIOS, body.ratio)];
+  const rates = PRIME_4K.includes(body.ratio) ? [body.dynamicRange === "hdr" ? 59 : 51, 31] : HAPPYWAN_CREDITS[model][sizeClass(HAPPYWAN_RATIOS, body.ratio)];
   if (!rates) return 0;
   const output = body.mode === "edit" ? HAPPYWAN_MAX_INPUT_SECONDS : body.duration;
   const input = present(body.promptVideo) || (Array.isArray(body.referenceVideos) && body.referenceVideos.length) ? HAPPYWAN_MAX_INPUT_SECONDS : 0;
@@ -895,7 +932,7 @@ function mimeTypeOf(url, operation) {
   if (/\.png$/.test(path)) return "image/png";
   if (/\.jpe?g$/.test(path)) return "image/jpeg";
   if (/\.webp$/.test(path)) return "image/webp";
-  return operation === "text_to_image" ? "image/png" : "video/mp4";
+  return (operation === "text_to_image" || operation === "image_upscale") ? "image/png" : "video/mp4";
 }
 
 function artifactType(mimeType) {
@@ -922,7 +959,7 @@ function artifactIndex(key) {
 
 // The deliverables of a succeeded task.
 function artifactEntries(data, operation) {
-  const image = operation === "text_to_image";
+  const image = (operation === "text_to_image" || operation === "image_upscale");
   return outputURLs(data)
     .map(function (url, index) {
       if (!url) return null;
@@ -964,6 +1001,18 @@ function publicTask(data, task, artifacts) {
       return artifact && trimmed(artifact.url) ? trimmed(artifact.url) : url;
     });
   }
+  if (Array.isArray(object.layers) && out.output) {
+    out.layers = object.layers.slice(0, out.output.length).map(function (layer, i) {
+      const item = { uri: out.output[i] };
+      if (plainObject(layer)) {
+        if (typeof layer.name === "string" && !layer.name.includes("://")) item.name = layer.name;
+        if (Number.isFinite(layer.zIndex)) item.zIndex = layer.zIndex;
+        const box = plainObject(layer.boundingBox);
+        if (box && [box.absolute, box.normalized].every(a => Array.isArray(a) && a.every(Number.isFinite))) item.boundingBox = { absolute: box.absolute, normalized: box.normalized };
+      }
+      return item;
+    });
+  }
   // The gateway can fail a task Runway still reports as running, after poll
   // failures or the task timeout.
   if (task.status === "FAILURE" && object.status !== "FAILED" && object.status !== "CANCELLED") {
@@ -995,6 +1044,7 @@ export const native = {
   videoToVideo: nativeDecoder("video_to_video"),
   characterPerformance: nativeDecoder("character_performance"),
   textToImage: nativeDecoder("text_to_image"),
+  imageUpscale: nativeDecoder("image_upscale"),
   // Runway answers a submission with the task id only.
   taskCreated: function (ctx, task) {
     return { id: task.task_id };
@@ -1074,7 +1124,8 @@ export function extractUsageOnComplete(task, result, body) {
   const cost = plainObject(data.cost);
   const credits = cost ? Number(cost.credits) : NaN;
   if (!(credits > 0) || !Number.isFinite(credits)) return null;
-  return { credits: Math.min(credits, MAX_CREDITS) };
+  const prime = (task.upstreamModel || task.model) === "happywan_prime";
+  return { credits: Math.min(credits, prime ? PRIME_MAX_CREDITS : MAX_CREDITS) };
 }
 
 export function listArtifacts(task) {
@@ -1196,7 +1247,7 @@ function openAIVideoRequest(req, model) {
 // input_reference (the first frame), plus Runway's ratio (including
 // auto_480p / auto_720p / auto_1080p) and audio.
 function openAIHappywanRequest(req, model) {
-  const known = ["model", "prompt", "seconds", "size", "input_reference", "ratio", "duration", "audio", "user"];
+  const known = ["model", "prompt", "seconds", "size", "input_reference", "ratio", "duration", "audio", "dynamicRange", "user"];
   for (const key of Object.keys(req)) {
     if (!known.includes(key)) throw new Error(key + " is not supported");
   }
@@ -1205,7 +1256,8 @@ function openAIHappywanRequest(req, model) {
   if (given(req.prompt)) source.promptText = req.prompt;
   if (given(req.input_reference)) source.promptImage = req.input_reference;
   if (given(req.ratio)) source.ratio = req.ratio;
-  else if (given(req.size)) source.ratio = sizeRatio(req.size, HAPPYWAN_SIZES);
+  else if (given(req.size)) source.ratio = sizeRatio(req.size, model === "happywan_prime" ? HAPPYWAN_SIZES.concat(PRIME_4K.slice(0, -1)) : HAPPYWAN_SIZES);
+  if (given(req.dynamicRange)) source.dynamicRange = req.dynamicRange;
   const seconds = given(req.seconds) ? req.seconds : req.duration;
   if (given(seconds)) source.duration = seconds;
   if (given(req.audio)) source.audio = req.audio;
